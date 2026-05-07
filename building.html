@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Інформація про будівлю</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --header-bg: #0f1115;
+      --card: #171a21;
+      --soft-card: rgba(255,255,255,.03);
+      --text: #e8e8ea;
+      --muted: #a8adbb;
+      --accent: #7aa2ff;
+      --border: rgba(255,255,255,.08);
+      --border-strong: rgba(255,255,255,.12);
+      --theme-btn-bg: rgba(255,255,255,.08);
+      --theme-btn-hover: rgba(255,255,255,.14);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f7fb;
+      --header-bg: #ffffff;
+      --card: #ffffff;
+      --soft-card: #ffffff;
+      --text: #1a2230;
+      --muted: #5f6b7c;
+      --accent: #4f7cff;
+      --border: rgba(26,34,48,.10);
+      --border-strong: rgba(26,34,48,.12);
+      --theme-btn-bg: rgba(79,124,255,.10);
+      --theme-btn-hover: rgba(79,124,255,.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background .2s ease, color .2s ease;
+    }
+
+    header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    .headerRow {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .headerText h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+    }
+
+    .headerText p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .themeToggle {
+      width: 52px;
+      height: 52px;
+      border: 1px solid var(--border-strong);
+      border-radius: 50%;
+      background: var(--theme-btn-bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 24px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s ease, transform .15s ease, border-color .2s ease, color .2s ease;
+      flex-shrink: 0;
+    }
+
+    .themeToggle:hover {
+      background: var(--theme-btn-hover);
+      transform: translateY(-2px);
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      margin-bottom: 20px;
+    }
+
+    .backBtn {
+      display: inline-block;
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--border-strong);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+
+    html[data-theme="light"] .backBtn {
+      background: rgba(79,124,255,.08);
+    }
+
+    .pageCard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    .photoLayout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .mainPhotoWrap {
+      min-height: 420px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #222;
+    }
+
+    .mainPhotoWrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sidePhotos {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 18px;
+      min-height: 420px;
+    }
+
+    .smallPhotoWrap {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #222;
+      min-height: 200px;
+    }
+
+    .smallPhotoWrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    html[data-theme="light"] .mainPhotoWrap,
+    html[data-theme="light"] .smallPhotoWrap {
+      background: #dfe7f3;
+    }
+
+    .textBlock {
+      background: var(--soft-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 22px;
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    .textBlock h2 {
+      margin: 0 0 14px;
+      font-size: 26px;
+    }
+
+    .meta {
+      color: var(--muted);
+      margin-bottom: 16px;
+      font-size: 15px;
+    }
+
+    .desc {
+      line-height: 1.8;
+      color: var(--text);
+      white-space: pre-line;
+      font-size: 17px;
+    }
+
+    .actionRow {
+      display: flex;
+      justify-content: center;
+    }
+
+    .viewerBtn {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 18px 20px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 18px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid transparent;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+
+    .viewerBtn:hover {
+      transform: translateY(-2px);
+      opacity: .95;
+    }
+
+    .emptyPhoto {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 15px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .photoLayout {
+        grid-template-columns: 1fr;
+      }
+
+      .mainPhotoWrap {
+        min-height: 320px;
+      }
+
+      .sidePhotos {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: none;
+        min-height: auto;
+      }
+
+      .smallPhotoWrap {
+        min-height: 180px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 18px;
+      }
+
+      .headerRow {
+        align-items: center;
+      }
+
+      .headerText h1 {
+        font-size: 28px;
+      }
+
+      .container {
+        padding: 16px;
+      }
+
+      .pageCard {
+        padding: 16px;
+      }
+
+      .mainPhotoWrap {
+        min-height: 240px;
+      }
+
+      .sidePhotos {
+        grid-template-columns: 1fr;
+      }
+
+      .smallPhotoWrap {
+        min-height: 180px;
+      }
+
+      .desc {
+        font-size: 15px;
+      }
+
+      .viewerBtn {
+        font-size: 16px;
+        padding: 16px 18px;
+      }
+
+      .themeToggle {
+        width: 46px;
+        height: 46px;
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="headerRow">
+      <div class="headerText">
+        <h1 id="title">Будівля</h1>
+        <p id="subtitle">Місто • Країна</p>
+      </div>
+
+      <button class="themeToggle" data-theme-toggle aria-label="Перемкнути тему" title="Перемкнути тему">☀</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="topbar">
+      <a class="backBtn" href="index.html">← Назад до каталогу</a>
+    </div>
+
+    <div class="pageCard">
+      <div class="photoLayout">
+        <div id="mainPhoto" class="mainPhotoWrap"></div>
+
+        <div class="sidePhotos">
+          <div id="sidePhoto1" class="smallPhotoWrap"></div>
+          <div id="sidePhoto2" class="smallPhotoWrap"></div>
+        </div>
+      </div>
+
+      <div class="textBlock">
+        <h2 id="infoTitle">Інформація про будівлю</h2>
+        <div id="meta" class="meta"></div>
+        <div id="desc" class="desc"></div>
+      </div>
+
+      <div class="actionRow">
+        <a id="viewerBtn" class="viewerBtn" href="#">3D-візуалізація</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/theme.js"></script>
+  <script type="module" src="./js/building.js"></script>
+</body>
+</html>

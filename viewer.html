@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>3D-візуалізація</title>
+  <style>
+    :root {
+      --body-bg: #0f1115;
+      --hud-bg: rgba(0,0,0,.55);
+      --info-bg: rgba(0,0,0,.72);
+      --hud-text: #ffffff;
+      --primary-bg: rgba(255,255,255,.92);
+      --primary-text: #111111;
+      --secondary-bg: rgba(255,255,255,.18);
+      --secondary-text: #ffffff;
+      --pill-bg: rgba(255,255,255,.18);
+      --pill-text: #ffffff;
+      --pill-active-bg: rgba(255,255,255,.92);
+      --pill-active-text: #111111;
+      --theme-btn-bg: rgba(255,255,255,.20);
+      --theme-btn-hover: rgba(255,255,255,.30);
+    }
+
+    html[data-theme="light"] {
+      --body-bg: #edf3fb;
+      --hud-bg: rgba(255,255,255,.9);
+      --info-bg: rgba(255,255,255,.95);
+      --hud-text: #182131;
+      --primary-bg: #4f7cff;
+      --primary-text: #ffffff;
+      --secondary-bg: rgba(79,124,255,.14);
+      --secondary-text: #1a2230;
+      --pill-bg: rgba(79,124,255,.14);
+      --pill-text: #1a2230;
+      --pill-active-bg: #4f7cff;
+      --pill-active-text: #ffffff;
+      --theme-btn-bg: rgba(79,124,255,.14);
+      --theme-btn-hover: rgba(79,124,255,.22);
+    }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--body-bg);
+      transition: background .2s ease;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    #hud {
+      position: fixed;
+      left: 12px;
+      top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--hud-bg);
+      color: var(--hud-text);
+      max-width: 620px;
+      z-index: 10;
+      user-select: none;
+      backdrop-filter: blur(8px);
+      transition: background .2s ease, color .2s ease;
+    }
+
+    #hud small {
+      display: block;
+      opacity: .85;
+      margin-top: 4px;
+    }
+
+    #bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font: 13px/1.2 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      transition: background .2s ease, color .2s ease, transform .15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: var(--primary-bg);
+      color: var(--primary-text);
+    }
+
+    .secondary {
+      background: var(--secondary-bg);
+      color: var(--secondary-text);
+    }
+
+    #themeSwitch {
+      position: fixed;
+      right: 12px;
+      top: 12px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--theme-btn-bg);
+      color: var(--hud-text);
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    #themeSwitch:hover {
+      background: var(--theme-btn-hover);
+    }
+
+    #infoBox {
+      position: fixed;
+      left: 12px;
+      bottom: 12px;
+      width: min(620px, calc(100vw - 24px));
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--info-bg);
+      color: var(--hud-text);
+      z-index: 10;
+      display: none;
+      backdrop-filter: blur(8px);
+      transition: background .2s ease, color .2s ease;
+      max-height: 45vh;
+      overflow: auto;
+    }
+
+    #infoTitle {
+      font-weight: 800;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    #infoText {
+      line-height: 1.65;
+      white-space: pre-line;
+      font-size: 15px;
+    }
+
+    #tourStatus {
+      margin-top: 8px;
+      font-size: 13px;
+      opacity: .85;
+    }
+
+    #pointList {
+      margin-top: 12px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .pill.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+    }
+
+    @media (max-width: 700px) {
+      #hud {
+        max-width: calc(100vw - 24px);
+      }
+
+      #themeSwitch {
+        width: 46px;
+        height: 46px;
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div><b id="title">3D-візуалізація</b></div>
+    <small id="meta">ЛКМ — обертання · Колесо — масштаб · ПКМ — панорамування · Клік по точці — опис</small>
+
+    <div id="bar">
+      <button id="btnBack" class="secondary">← Каталог</button>
+      <button id="btnPrev" class="secondary">◀ Точка</button>
+      <button id="btnNext" class="secondary">Точка ▶</button>
+      <button id="btnFocus" class="primary">Фокус на моделі</button>
+      <button id="btnToggle" class="secondary">Сховати точки</button>
+      <button id="btnStartTour" class="primary">Почати екскурсію</button>
+      <button id="btnPauseTour" class="secondary">Пауза</button>
+      <button id="btnStopTour" class="secondary">Завершити</button>
+    </div>
+
+    <div id="pointList"></div>
+  </div>
+
+  <button id="themeSwitch" data-theme-toggle aria-label="Перемкнути тему" title="Перемкнути тему">☀</button>
+
+  <div id="infoBox">
+    <div id="infoTitle"></div>
+    <div id="infoText"></div>
+    <div id="tourStatus"></div>
+  </div>
+
+  <script type="module" src="./js/theme.js"></script>
+  <script type="module" src="./js/viewer.js"></script>
+</body>
+</html>

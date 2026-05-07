@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Каталог історичних будівель</title>
+
+  <style>
+    :root {
+      --bg: #0f1115;
+      --header-bg: #0f1115;
+      --card: #171a21;
+      --panel: rgba(255,255,255,.04);
+      --input-bg: rgba(255,255,255,.03);
+      --text: #e8e8ea;
+      --muted: #a8adbb;
+      --accent: #7aa2ff;
+      --border: rgba(255,255,255,.08);
+      --border-strong: rgba(255,255,255,.10);
+      --shadow: 0 20px 40px rgba(0,0,0,.35);
+      --theme-btn-bg: rgba(255,255,255,.08);
+      --theme-btn-hover: rgba(255,255,255,.14);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f7fb;
+      --header-bg: #ffffff;
+      --card: #ffffff;
+      --panel: #ffffff;
+      --input-bg: #ffffff;
+      --text: #1a2230;
+      --muted: #5f6b7c;
+      --accent: #4f7cff;
+      --border: rgba(26,34,48,.10);
+      --border-strong: rgba(26,34,48,.12);
+      --shadow: 0 16px 30px rgba(41,56,78,.10);
+      --theme-btn-bg: rgba(79,124,255,.10);
+      --theme-btn-hover: rgba(79,124,255,.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background .2s ease, color .2s ease;
+    }
+
+    header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    .toprow {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .headerLeft h1 {
+      margin: 0;
+      font-size: 26px;
+    }
+
+    .headerLeft p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .headerRight {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .themeToggle {
+      width: 52px;
+      height: 52px;
+      border: 1px solid var(--border-strong);
+      border-radius: 50%;
+      background: var(--theme-btn-bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 24px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s ease, transform .15s ease, border-color .2s ease, color .2s ease;
+    }
+
+    .themeToggle:hover {
+      background: var(--theme-btn-hover);
+      transform: translateY(-2px);
+    }
+
+    .search {
+      width: min(500px, 100%);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .search::placeholder {
+      color: var(--muted);
+    }
+
+    .wrap {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+      padding: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+
+    .btn.active {
+      border-color: var(--accent);
+      background: rgba(122,162,255,.15);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .2s ease, border-color .2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow);
+    }
+
+    .thumb {
+      width: 100%;
+      height: 260px;
+      background: #222;
+    }
+
+    html[data-theme="light"] .thumb {
+      background: #dfe7f3;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .content {
+      padding: 16px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    html[data-theme="light"] .tag {
+      background: rgba(79,124,255,.10);
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: color-mix(in srgb, var(--text) 85%, transparent);
+    }
+
+    @media (max-width: 900px) {
+      .toprow {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .headerRight {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .search {
+        width: 100%;
+      }
+
+      .wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 18px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .thumb {
+        height: 220px;
+      }
+
+      .themeToggle {
+        width: 46px;
+        height: 46px;
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="toprow">
+    <div class="headerLeft">
+      <h1>Каталог історичних будівель</h1>
+      <p>Оберіть об’єкт для перегляду інформації та 3D-візуалізації</p>
+    </div>
+
+    <div class="headerRight">
+      <input id="search" class="search" placeholder="Пошук..." />
+      <button class="themeToggle" data-theme-toggle aria-label="Перемкнути тему" title="Перемкнути тему">☀</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="panel">
+    <h2>Країни</h2>
+    <div id="filters" class="filters"></div>
+  </aside>
+
+  <main class="panel">
+    <h2>Будівлі</h2>
+    <div id="grid" class="grid"></div>
+  </main>
+</div>
+
+<script type="module" src="./js/theme.js"></script>
+
+<script type="module">
+import { COUNTRIES, BUILDINGS } from "./data/buildings.js";
+
+const filtersEl = document.getElementById("filters");
+const gridEl = document.getElementById("grid");
+const searchEl = document.getElementById("search");
+
+let activeCountry = "all";
+let query = "";
+
+function renderFilters() {
+  filtersEl.innerHTML = "";
+
+  const allBtn = document.createElement("button");
+  allBtn.className = "btn" + (activeCountry === "all" ? " active" : "");
+  allBtn.textContent = "Усі країни";
+  allBtn.onclick = () => {
+    activeCountry = "all";
+    render();
+  };
+  filtersEl.appendChild(allBtn);
+
+  for (const c of COUNTRIES) {
+    const btn = document.createElement("button");
+    btn.className = "btn" + (activeCountry === c.id ? " active" : "");
+    btn.textContent = c.name;
+    btn.onclick = () => {
+      activeCountry = c.id;
+      render();
+    };
+    filtersEl.appendChild(btn);
+  }
+}
+
+function openBuildingPage(b) {
+  location.href = `building.html?id=${b.id}`;
+}
+
+function renderGrid() {
+  gridEl.innerHTML = "";
+
+  const list = BUILDINGS.filter((b) => {
+    const byCountry = activeCountry === "all" || b.country === activeCountry;
+    const byQuery = b.title.toLowerCase().includes(query.toLowerCase());
+    return byCountry && byQuery;
+  });
+
+  list.forEach((b) => {
+    const countryName = COUNTRIES.find((c) => c.id === b.country)?.name || b.country;
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.onclick = () => openBuildingPage(b);
+
+    card.innerHTML = `
+      <div class="thumb">
+        <img src="${b.images[0]}" alt="${b.title}">
+      </div>
+
+      <div class="content">
+        <div class="tag">${countryName}</div>
+        <div class="title">${b.title}</div>
+        <div class="meta">${b.city}</div>
+        <div class="desc">${b.description}</div>
+      </div>
+    `;
+
+    gridEl.appendChild(card);
+  });
+
+  if (!list.length) {
+    const empty = document.createElement("div");
+    empty.style.color = "var(--muted)";
+    empty.textContent = "Нічого не знайдено.";
+    gridEl.appendChild(empty);
+  }
+}
+
+function render() {
+  renderFilters();
+  renderGrid();
+}
+
+searchEl.addEventListener("input", (e) => {
+  query = e.target.value;
+  renderGrid();
+});
+
+render();
+</script>
+
+</body>
+</html>
